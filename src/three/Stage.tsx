@@ -74,7 +74,9 @@ const smokeFragment = /* glsl */ `
     vec2 q = vec2(fbm(p * 1.4 + vec2(0.0, -t * 2.0)), fbm(p * 1.4 + vec2(5.2, 1.3 - t * 1.6)));
     vec2 r = vec2(fbm(p * 1.2 + 3.0 * q + vec2(1.7, 9.2) + uPointer * 0.15), fbm(p + 3.0 * q + vec2(8.3, 2.8)));
     float smoke = fbm(p * 1.1 + 2.6 * r + vec2(0.0, -t * 3.0));
-    smoke = smoothstep(0.35, 0.95, smoke);
+    // Soft-capped density: the smoke should breathe, never flare past the flacon.
+    smoke = smoothstep(0.42, 1.0, smoke);
+    smoke = smoke / (1.0 + smoke * 0.8);
 
     // Halo of light behind the bottle
     float d = length((uv - vec2(0.5, 0.52)) * vec2(1.0, 1.25));
@@ -83,8 +85,8 @@ const smokeFragment = /* glsl */ `
     float vignette = smoothstep(1.05, 0.25, length(uv - 0.5) * 1.6);
     // Hard guarantee the plane's rectangle never shows on very wide frames.
     vignette *= smoothstep(0.0, 0.2, uv.x) * smoothstep(1.0, 0.8, uv.x) * smoothstep(0.0, 0.2, uv.y) * smoothstep(1.0, 0.8, uv.y);
-    vec3 col = uGlow * glow * 0.85 + uColor * smoke * (0.35 + glow * 0.9);
-    float alpha = (glow * 0.85 + smoke * 0.55) * vignette * uOpacity;
+    vec3 col = uGlow * glow * 0.85 + uColor * smoke * (0.32 + glow * 0.7);
+    float alpha = (glow * 0.85 + smoke * 0.5) * vignette * uOpacity;
     gl_FragColor = vec4(col, alpha);
   }
 `;

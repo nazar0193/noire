@@ -2155,3 +2155,10 @@ html[data-chapter='paper'] .coll-title .italic {
 .coll-empty-note:hover {
   border-color: currentColor;
 }
+
+/* Short laptop screens: keep the headline clear of the intro copy. */
+@media (min-width: 901px) and (max-height: 720px) {
+  .hero-line {
+    font-size: min(var(--fs-mega), 16.5vh);
+  }
+}
