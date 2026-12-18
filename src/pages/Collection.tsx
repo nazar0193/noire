@@ -9,8 +9,8 @@ import { EASE, Icon, Rise, SplitText } from '../components/primitives';
 type Sort = 'featured' | 'price-asc' | 'price-desc' | 'number';
 
 const SORTS: { id: Sort; label: string }[] = [
-  { id: 'featured', label: 'Curated' },
-  { id: 'number', label: 'Number' },
+  { id: 'number', label: 'Catalogue order' },
+  { id: 'featured', label: 'Most worn first' },
   { id: 'price-asc', label: 'Price, low to high' },
   { id: 'price-desc', label: 'Price, high to low' },
 ];
@@ -18,7 +18,7 @@ const SORTS: { id: Sort; label: string }[] = [
 export default function Collection() {
   const [params, setParams] = useSearchParams();
   const family = (params.get('family') as Family | null) ?? null;
-  const sort = (params.get('sort') as Sort | null) ?? 'featured';
+  const sort = (params.get('sort') as Sort | null) ?? 'number';
   const q = params.get('q') ?? '';
 
   const update = (key: string, value: string | null) => {
@@ -96,7 +96,7 @@ export default function Collection() {
               </label>
               <label className="coll-sort">
                 <span className="dim">Sort</span>
-                <select value={sort} onChange={(e) => update('sort', e.target.value === 'featured' ? null : e.target.value)}>
+                <select value={sort} onChange={(e) => update('sort', e.target.value === 'number' ? null : e.target.value)}>
                   {SORTS.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.label}
@@ -136,6 +136,18 @@ export default function Collection() {
           {list.length === 0 && (
             <div className="coll-empty">
               <p className="serif">Nothing matches, for now.</p>
+              <p className="dim coll-empty-hint">
+                Try a note the atelier works with often:{' '}
+                {['Orris', 'Fig', 'Oud', 'Tobacco', 'Hinoki'].map((n, i) => (
+                  <span key={n}>
+                    {i > 0 && ', '}
+                    <button type="button" className="coll-empty-note" onClick={() => update('q', n.toLowerCase())}>
+                      {n}
+                    </button>
+                  </span>
+                ))}
+                .
+              </p>
               <button
                 type="button"
                 className="text-link"

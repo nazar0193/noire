@@ -2,13 +2,24 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'motion/react';
 import { FAMILIES, PRODUCTS, fromPrice, type Product } from '../data/products';
+import { EDITORIAL } from '../data/editorial';
 import { useUI } from '../store/ui';
+
+const CREDITS = Object.values(EDITORIAL).flatMap((e) => (e.credit ? [e.credit] : []));
 import { usePrice } from '../hooks/usePrice';
 import { lockScroll } from '../lib/scroll';
 import { BottleShot } from './ProductCard';
 import { EASE, EASE_IN_OUT, Icon, Wordmark } from './primitives';
 
 /* ── Search ─────────────────────────────────────────────────── */
+
+/** Notes to show beside a hit: the ones the query matched first, then the opening notes. */
+function hitNotes(p: Product, q: string) {
+  const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const all = [...p.notes.top, ...p.notes.heart, ...p.notes.base];
+  const matched = all.filter((n) => terms.some((t) => n.toLowerCase().includes(t)));
+  return [...matched, ...all.filter((n) => !matched.includes(n))].slice(0, 3).map((n) => ({ n, hit: matched.includes(n) }));
+}
 
 export function searchProducts(q: string): Product[] {
   const query = q.trim().toLowerCase();
@@ -36,7 +47,7 @@ export function searchProducts(q: string): Product[] {
     .map((r) => r.p);
 }
 
-const SUGGESTED = ['Iris', 'Smoke', 'Vanilla', 'Fig', 'Amber', 'Hinoki'];
+const SUGGESTED = ['Orris', 'Smoke', 'Vanilla', 'Fig', 'Amber', 'Hinoki'];
 
 export function SearchOverlay() {
   const open = useUI((s) => s.searchOpen);
@@ -131,7 +142,13 @@ export function SearchOverlay() {
                         <span className="num dim">Nº{p.number}</span>
                         <span className="serif search-hit-name">{p.name}</span>
                         <span className="search-hit-notes dim">
-                          {p.family} · {[...p.notes.top, ...p.notes.heart].slice(0, 3).join(', ')}
+                          {p.family} ·{' '}
+                          {hitNotes(p, q).map(({ n, hit }, k) => (
+                            <span key={n}>
+                              {k > 0 && ', '}
+                              {hit ? <mark>{n}</mark> : n}
+                            </span>
+                          ))}
                         </span>
                         <span className="search-hit-price">{price(fromPrice(p))}</span>
                         <Icon.Arrow />
@@ -385,7 +402,18 @@ export function Footer() {
         </div>
         <div className="footer-bottom">
           <span className="dim">© {new Date().getFullYear()} NOIRÉ Maison de Parfum. A fictional house, made as a design study.</span>
-          <span className="dim">The Art of Scent</span>
+          <span className="dim footer-credits">
+            Photography via Unsplash:{' '}
+            {CREDITS.map((c, i, all) => (
+              <span key={c.url}>
+                <a href={`${c.url}?utm_source=noire&utm_medium=referral`} target="_blank" rel="noreferrer">
+                  {c.name}
+                </a>
+                {i < all.length - 1 ? ', ' : '.'}
+              </span>
+            ))}{' '}
+            Flacons rendered in-house.
+          </span>
         </div>
       </div>
     </footer>

@@ -1,3 +1,4 @@
+import { luminance } from '../lib/color';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
@@ -36,7 +37,7 @@ export function ProductCard({ product, index = 0, tone = 'paper' }: { product: P
 
   return (
     <motion.article
-      className={`card card-${tone}`}
+      className={`card card-${tone} ${luminance(product.look.backdrop) > 0.45 ? 'card-on-light' : ''}`}
       onHoverStart={() => setHover(true)}
       onHoverEnd={() => setHover(false)}
       initial={{ opacity: 0, y: 40 }}

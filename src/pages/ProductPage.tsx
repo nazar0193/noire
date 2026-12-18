@@ -8,7 +8,7 @@ import { usePrice } from '../hooks/usePrice';
 import { mix } from '../lib/color';
 import { PageShell, Footer } from '../components/Overlays';
 import { ProductCard } from '../components/ProductCard';
-import { EASE, Icon, Rise, SplitText, Stepper } from '../components/primitives';
+import { EASE, Icon, RevealImage, Rise, SplitText, Stepper } from '../components/primitives';
 import NotFound from './NotFound';
 
 const ProductViewer = lazy(() => import('../three/ProductViewer'));
@@ -399,6 +399,10 @@ function ProductView({ product }: { product: Product }) {
             <span className="serif italic">{product.perfumer}</span>
             <span className="eyebrow dim">Perfumer · {product.year}</span>
           </Rise>
+          <figure className="story-detail">
+            <RevealImage src={renderUrl(product, 'detail')} alt={`Nº${product.number} ${product.name}, detail of the fluted cap`} />
+            <figcaption className="eyebrow dim">The fluted cap, turned and polished by hand</figcaption>
+          </figure>
         </div>
       </section>
 

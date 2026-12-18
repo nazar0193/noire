@@ -186,11 +186,15 @@ body {
   background: var(--champagne-hi);
 }
 .btn-solid {
-  background: var(--ink-900);
-  color: var(--on-ink);
+  /* Follows the chapter: ink on paper, ivory on ink. */
+  background: var(--fg);
+  color: var(--bg);
+  transition:
+    background-color 1.1s var(--ease-soft),
+    color 1.1s var(--ease-soft);
 }
 .btn-solid .btn-fill {
-  background: var(--ink-600);
+  background: color-mix(in srgb, var(--fg) 82%, var(--bg));
 }
 .btn-ghost,
 .btn-line {
@@ -533,6 +537,9 @@ body {
   bottom: 0;
   z-index: 61;
   width: min(520px, 100vw);
+  /* The bag is always paper, whatever chapter the page is in. */
+  --bg: var(--ivory);
+  --fg: var(--on-paper);
   background: var(--ivory);
   color: var(--on-paper);
   display: flex;
@@ -835,6 +842,20 @@ body {
 }
 .card-wish.is-on {
   color: var(--champagne-hi);
+}
+.card-on-light .card-wish {
+  color: var(--ink-900);
+  background: rgba(245, 239, 229, 0.45);
+}
+.card-on-light .card-wish:hover {
+  background: rgba(245, 239, 229, 0.8);
+}
+.card-on-light .card-wish.is-on {
+  color: #8a6d3b;
+}
+.card-on-light .card-num {
+  color: rgba(18, 17, 16, 0.6);
+  mix-blend-mode: normal;
 }
 .card-body {
   display: grid;
@@ -1219,13 +1240,14 @@ body {
   color: transparent;
 }
 .footer-mark .wordmark-accent {
-  height: 0.02em;
-  top: 0.02em;
+  height: 0.018em;
+  top: -0.015em;
 }
 .footer-bottom {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
+  align-items: baseline;
+  gap: 1rem 3rem;
   padding: 1.75rem 0 2rem;
   border-top: 1px solid var(--hairline-ink);
   font-size: var(--fs-micro);
@@ -1425,4 +1447,32 @@ body {
   background:
     radial-gradient(60% 50% at 50% 30%, rgba(255, 255, 255, 0.35), transparent 70%),
     linear-gradient(170deg, #cfc6b8, #8f877b 60%, #4b463f);
+}
+
+.search-hit-notes mark {
+  background: none;
+  color: var(--champagne, #c9b48a);
+  font-style: italic;
+}
+
+.footer-credits {
+  max-width: 40rem;
+  text-align: right;
+}
+.footer-credits a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+  transition: color 0.4s;
+}
+.footer-credits a:hover {
+  color: var(--fg);
+}
+@media (max-width: 900px) {
+  .footer-bottom {
+    flex-direction: column;
+  }
+  .footer-credits {
+    text-align: left;
+  }
 }

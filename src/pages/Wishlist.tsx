@@ -17,7 +17,7 @@ export default function Wishlist() {
           </h1>
         </div>
       </section>
-      <section className="section wish-body" data-theme="paper">
+      <section className={`section wish-body ${items.length === 0 ? 'is-empty' : ''}`} data-theme="paper">
         <div className="wrap">
           {items.length === 0 ? (
             <Rise className="wish-empty">
@@ -26,6 +26,14 @@ export default function Wishlist() {
               <Button to="/collection" variant="solid" arrow>
                 Explore the collection
               </Button>
+              <p className="eyebrow dim wish-often">Most often kept</p>
+              <div className="coll-grid wish-suggest">
+                {PRODUCTS.filter((p) => p.bestseller)
+                  .slice(0, 3)
+                  .map((p, i) => (
+                    <ProductCard key={p.id} product={p} index={i} />
+                  ))}
+              </div>
             </Rise>
           ) : (
             <div className="coll-grid">

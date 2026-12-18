@@ -81,6 +81,8 @@ const smokeFragment = /* glsl */ `
     float glow = exp(-d * d * 7.0);
 
     float vignette = smoothstep(1.05, 0.25, length(uv - 0.5) * 1.6);
+    // Hard guarantee the plane's rectangle never shows on very wide frames.
+    vignette *= smoothstep(0.0, 0.2, uv.x) * smoothstep(1.0, 0.8, uv.x) * smoothstep(0.0, 0.2, uv.y) * smoothstep(1.0, 0.8, uv.y);
     vec3 col = uGlow * glow * 0.85 + uColor * smoke * (0.35 + glow * 0.9);
     float alpha = (glow * 0.85 + smoke * 0.55) * vignette * uOpacity;
     gl_FragColor = vec4(col, alpha);
