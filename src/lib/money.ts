@@ -39,3 +39,11 @@ export function formatPrice(amountBase: number, code: CurrencyCode = BASE_CURREN
     .replace(/\B(?=(\d{3})+(?!\d))/g, '\u202F');
   return c.position === 'before' ? `${c.symbol}${digits}` : `${digits}\u00A0${c.symbol}`;
 }
+
+/** Unit price ("1 260 ₸ / ml", "€2.25 / ml"): converted without boutique rounding. */
+export function formatPerMl(amountBase: number, ml: number, code: CurrencyCode = BASE_CURRENCY): string {
+  const c = CURRENCIES[code];
+  const v = (amountBase / ml) * c.rate;
+  const digits = code === 'KZT' ? Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u202F') : v.toFixed(2);
+  return `${c.position === 'before' ? c.symbol + digits : digits + '\u00A0' + c.symbol} / ml`;
+}

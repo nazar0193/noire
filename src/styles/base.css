@@ -44,9 +44,9 @@
   --fs-h2: clamp(1.9rem, 3.2vw, 3.3rem);
   --fs-h3: clamp(1.4rem, 1.9vw, 1.9rem);
   --fs-lead: clamp(1.15rem, 1.35vw, 1.4rem);
-  --fs-body: 0.95rem;
-  --fs-small: 0.82rem;
-  --fs-micro: 0.68rem;
+  --fs-body: 1rem;
+  --fs-small: 0.9rem;
+  --fs-micro: 0.74rem;
 
   --track-caps: 0.22em;
   --track-wide: 0.42em;

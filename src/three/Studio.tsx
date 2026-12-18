@@ -12,7 +12,7 @@ import { StudioLights } from './Stage';
  * writes them to public/renders. Run by visiting /studio with `npm run dev`.
  */
 
-type Shot = 'hero' | 'angle' | 'detail' | 'card';
+type Shot = 'hero' | 'angle' | 'detail' | 'card' | 'set' | 'og';
 
 const SHOTS: Record<Shot, { w: number; h: number; cam: [number, number, number]; look: [number, number, number]; fov: number; yaw: number }> = {
   // Le Cairn is short and broad: the card turns it to show the lens profile, the
@@ -21,6 +21,10 @@ const SHOTS: Record<Shot, { w: number; h: number; cam: [number, number, number];
   hero: { w: 1200, h: 1500, cam: [0, 0.18, 5.0], look: [0, 0.02, 0], fov: 28, yaw: 0 },
   angle: { w: 1200, h: 1500, cam: [0.9, 0.42, 4.7], look: [0, 0.02, 0], fov: 28, yaw: 1.2 },
   detail: { w: 1200, h: 1500, cam: [0.55, 0.95, 2.35], look: [0.08, 0.42, 0], fov: 28, yaw: -0.35 },
+  // The Discovery Set: eight small flacons standing in a black case, seen from above-front.
+  set: { w: 1200, h: 1500, cam: [0, 4.6, 5.0], look: [0, -0.45, 0], fov: 30, yaw: 0 },
+  // Social card (1200×630): three flacons, room on the left for the wordmark.
+  og: { w: 1200, h: 630, cam: [0.3, 0.3, 6.2], look: [0.3, 0.05, 0], fov: 24, yaw: 0 },
 };
 
 function Backdrop({ color }: { color: string }) {
@@ -84,8 +88,9 @@ function Shooter({ queue, onDone }: { queue: { p: Product; shot: Shot }[]; onDon
       const ctx = out.getContext('2d')!;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(gl.domElement, 0, 0, s.w, s.h);
-      const data = out.toDataURL('image/webp', 0.88);
-      const name = `${item.p.slug}-${item.shot}.webp`;
+      if (item.shot === 'og') drawOgType(ctx, s.w, s.h);
+      const data = item.shot === 'og' ? out.toDataURL('image/jpeg', 0.9) : out.toDataURL('image/webp', 0.88);
+      const name = item.shot === 'set' ? 'discovery-set.webp' : item.shot === 'og' ? 'og-noire.jpg' : `${item.p.slug}-${item.shot}.webp`;
       fetch('/__studio/save', { method: 'POST', body: JSON.stringify({ name, data }) })
         .then((r) => r.text())
         .then((t) => {
@@ -101,6 +106,8 @@ function Shooter({ queue, onDone }: { queue: { p: Product; shot: Shot }[]; onDon
 
   if (!item) return null;
   const s = SHOTS[item.shot];
+  if (item.shot === 'set') return <SetScene />;
+  if (item.shot === 'og') return <OgScene />;
   return (
     <>
       <Backdrop color={item.p.look.backdrop} />
@@ -113,12 +120,133 @@ function Shooter({ queue, onDone }: { queue: { p: Product; shot: Shot }[]; onDon
   );
 }
 
+const BY = (slug: string) => PRODUCTS.find((p) => p.slug === slug)!;
+
+function SetScene() {
+  const W = 2.9;
+  const D = 1.5;
+  return (
+    <>
+      <Backdrop color="#2a2420" />
+      <StudioLights rim="#f0dcc0" />
+      <mesh position={[0, -0.63, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[40, 40]} />
+        <meshStandardMaterial color="#2a2420" roughness={1} />
+      </mesh>
+      <group position={[0, -0.55, 0]}>
+        {/* the case: black lacquer tray with an ivory-felt floor */}
+        <mesh position={[0, -0.06, 0]}>
+          <boxGeometry args={[W, 0.12, D]} />
+          <meshPhysicalMaterial color="#141210" roughness={0.35} clearcoat={0.8} clearcoatRoughness={0.2} />
+        </mesh>
+        <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[W - 0.12, D - 0.12]} />
+          <meshStandardMaterial color="#cbbfac" roughness={0.95} />
+        </mesh>
+        {/* lacquered walls all round; the front one low so the flacons show */}
+        {([
+          [-W / 2 + 0.03, 0.1, 0, 0.06, 0.2, D],
+          [W / 2 - 0.03, 0.1, 0, 0.06, 0.2, D],
+          [0, 0.1, -D / 2 + 0.03, W, 0.2, 0.06],
+          [0, 0.04, D / 2 - 0.03, W, 0.08, 0.06],
+        ] as const).map(([x, y, z, w, h, d], i) => (
+          <mesh key={i} position={[x, y, z]}>
+            <boxGeometry args={[w, h, d]} />
+            <meshPhysicalMaterial color="#141210" roughness={0.45} clearcoat={0.6} clearcoatRoughness={0.3} />
+          </mesh>
+        ))}
+        {PRODUCTS.map((p, i) => {
+          const row = Math.floor(i / 4);
+          const col = i % 4;
+          return (
+            <Bottle
+              key={p.id}
+              product={p}
+              ml={2}
+              quality="high"
+              scale={0.42}
+              position={[-1.04 + col * 0.69, 0, -0.3 + row * 0.62]}
+              rotation={[0, -0.25, 0]}
+            />
+          );
+        })}
+      </group>
+      <ContactShadows position={[0, -0.62, 0]} opacity={0.7} scale={8} blur={2.4} far={1.2} resolution={1024} />
+    </>
+  );
+}
+
+function OgScene() {
+  const trio = ['silence', 'after-hours', 'black-orchid'].map(BY);
+  return (
+    <>
+      <Backdrop color="#1c1815" />
+      <StudioLights rim="#f0b77c" />
+      {trio.map((p, i) => (
+        <group key={p.id} position={[0.78 + i * 0.75, -BOTTLE_CENTER_Y * 0.62 - 0.1, -i * 0.3]} rotation={[0, -0.4 + i * 0.15, 0]} scale={0.62}>
+          <Bottle product={p} quality="ultra" />
+        </group>
+      ))}
+      <ContactShadows position={[0, -BOTTLE_CENTER_Y * 0.62 - 0.105, 0]} opacity={0.6} scale={9} blur={2.2} far={1.4} resolution={1024} />
+    </>
+  );
+}
+
+/** The social card's type: drawn on the captured frame with the site's own web fonts. */
+function drawOgType(ctx: CanvasRenderingContext2D, _w: number, h: number) {
+  ctx.fillStyle = '#ede6da';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = '400 96px "Cormorant Garamond"';
+  const word = 'NOIRE';
+  let x = 84;
+  const y = h / 2 + 10;
+  const track = 22;
+  for (const ch of word) {
+    ctx.fillText(ch, x, y);
+    const cw = ctx.measureText(ch).width;
+    if (ch === 'E' && x > 0) {
+      // the accent: a hairline at 28°
+      ctx.save();
+      ctx.strokeStyle = '#c6b38e';
+      ctx.lineWidth = 3;
+      ctx.translate(x + cw * 0.55, y - 86);
+      ctx.rotate((-28 * Math.PI) / 180);
+      ctx.beginPath();
+      ctx.moveTo(-14, 0);
+      ctx.lineTo(14, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+    x += cw + track;
+  }
+  ctx.font = 'italic 300 34px "Cormorant Garamond"';
+  ctx.fillStyle = 'rgba(237,230,218,0.82)';
+  ctx.fillText('The Art of Scent', 88, y + 58);
+  ctx.font = '500 15px "Inter Tight Variable"';
+  ctx.fillStyle = 'rgba(237,230,218,0.55)';
+  const tag = 'MAISON DE PARFUM  ·  EIGHT COMPOSITIONS';
+  let tx = 90;
+  for (const ch of tag) {
+    ctx.fillText(ch, tx, y + 108);
+    tx += ctx.measureText(ch).width + 2.2;
+  }
+}
+
+// The social card draws with the site's web fonts; make sure they are ready.
+if (typeof document !== 'undefined') {
+  for (const f of ['400 96px "Cormorant Garamond"', 'italic 300 34px "Cormorant Garamond"', '500 15px "Inter Tight Variable"']) void document.fonts.load(f);
+}
+
 export default function Studio() {
   const [log, setLog] = useState<string[] | null>(null);
   const [only] = useState(() => new URLSearchParams(location.search).get('only'));
-  const queue = PRODUCTS.filter((p) => !only || p.slug === only).flatMap((p) =>
-    (['card', 'hero', 'angle', 'detail'] as Shot[]).map((shot) => ({ p, shot })),
-  );
+  const extra = (['set', 'og'] as Shot[]).filter((s) => !only || only === s).map((shot) => ({ p: PRODUCTS[0], shot }));
+  const queue = [
+    ...PRODUCTS.filter((p) => !only || p.slug === only).flatMap((p) =>
+      (['card', 'hero', 'angle', 'detail'] as Shot[]).map((shot) => ({ p, shot })),
+    ),
+    ...extra,
+  ];
 
   return (
     <div style={{ padding: 24, background: '#111', minHeight: '100vh', color: '#eee', fontFamily: 'monospace' }}>

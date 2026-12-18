@@ -9,6 +9,16 @@ import { usePrice } from '../hooks/usePrice';
 import { EASE, Icon } from './primitives';
 
 /** Studio render of a flacon, with a soft fallback while the file loads. */
+/** Media for any bag line: a flacon render, or the Discovery Set box. */
+export function LineMedia({ view }: { view: import('../data/lines').LineView }) {
+  if (view.kind === 'product') return <BottleShot product={view.product} />;
+  return (
+    <div className="shot" style={{ background: '#1a1714' }}>
+      <img src={view.image} alt="The NOIRÉ Discovery Set, eight vials in a black case" loading="lazy" decoding="async" className="is-loaded" draggable={false} />
+    </div>
+  );
+}
+
 export function BottleShot({ product, shot = 'card', className = '', eager }: { product: Product; shot?: 'card' | 'hero' | 'angle' | 'detail'; className?: string; eager?: boolean }) {
   const [loaded, setLoaded] = useState(false);
   return (

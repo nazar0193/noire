@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { PRODUCTS, priceFor } from '../data/products';
+import { SELLABLE_IDS, lineView } from '../data/lines';
 import { BASE_CURRENCY, type CurrencyCode } from '../lib/money';
 
 export type CartLine = { productId: string; ml: number; qty: number };
@@ -66,12 +66,12 @@ export const useShop = create<ShopState>()(
       // Drop lines that refer to products no longer in the catalogue.
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<ShopState>;
-        const ids = new Set(PRODUCTS.map((x) => x.id));
+        const ids = SELLABLE_IDS;
         return {
           ...current,
           ...p,
           cart: (p.cart ?? []).filter((l) => ids.has(l.productId) && l.qty > 0),
-          wishlist: (p.wishlist ?? []).filter((id) => ids.has(id)),
+          wishlist: (p.wishlist ?? []).filter((id) => ids.has(id) && id !== 'discovery-set'),
         };
       },
     },
@@ -84,9 +84,9 @@ export function cartTotals(cart: CartLine[]) {
   let subtotal = 0;
   let count = 0;
   for (const l of cart) {
-    const p = PRODUCTS.find((x) => x.id === l.productId);
-    if (!p) continue;
-    subtotal += priceFor(p, l.ml) * l.qty;
+    const v = lineView(l.productId, l.ml);
+    if (!v) continue;
+    subtotal += v.unit * l.qty;
     count += l.qty;
   }
   // Complimentary delivery above 100 000 ₸, otherwise a flat courier fee.

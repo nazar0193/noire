@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
-import { PRODUCTS, priceFor, productById } from '../data/products';
+import { PRODUCTS } from '../data/products';
+import { lineView } from '../data/lines';
 import { cartTotals, FREE_SHIPPING_FROM, useShop } from '../store/shop';
 import { useUI } from '../store/ui';
 import { usePrice } from '../hooks/usePrice';
 import { lockScroll } from '../lib/scroll';
-import { BottleShot } from './ProductCard';
+import { BottleShot, LineMedia } from './ProductCard';
 import { Button, EASE, EASE_IN_OUT, Icon, Stepper } from './primitives';
 
 export function CartDrawer() {
@@ -103,8 +104,8 @@ export function CartDrawer() {
                 <ul className="drawer-lines">
                   <AnimatePresence initial={false}>
                     {cart.map((l, i) => {
-                      const p = productById(l.productId);
-                      if (!p) return null;
+                      const v = lineView(l.productId, l.ml);
+                      if (!v) return null;
                       return (
                         <motion.li
                           key={`${l.productId}-${l.ml}`}
@@ -114,19 +115,17 @@ export function CartDrawer() {
                           animate={{ opacity: 1, x: 0, transition: { delay: 0.2 + i * 0.05, duration: 0.7, ease: EASE } }}
                           exit={{ opacity: 0, x: 40, height: 0, marginBottom: 0, paddingBottom: 0, transition: { duration: 0.5, ease: EASE } }}
                         >
-                          <Link to={`/fragrance/${p.slug}`} onClick={close} className="line-media">
-                            <BottleShot product={p} />
+                          <Link to={v.href} onClick={close} className="line-media">
+                            <LineMedia view={v} />
                           </Link>
                           <div className="line-info">
                             <div className="line-top">
                               <div>
-                                <span className="eyebrow dim">Nº{p.number}</span>
-                                <h3 className="serif">{p.name}</h3>
-                                <p className="dim line-meta">
-                                  {p.concentration} · {l.ml} ml
-                                </p>
+                                <span className="eyebrow dim">{v.number}</span>
+                                <h3 className="serif">{v.title}</h3>
+                                <p className="dim line-meta">{v.meta}</p>
                               </div>
-                              <span className="line-price">{price(priceFor(p, l.ml) * l.qty)}</span>
+                              <span className="line-price">{price(v.unit * l.qty)}</span>
                             </div>
                             <div className="line-bottom">
                               <Stepper small value={l.qty} onChange={(v) => setQty(l.productId, l.ml, v)} />

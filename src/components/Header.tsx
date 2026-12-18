@@ -47,7 +47,6 @@ export function Header() {
   const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
   const { pathname } = useLocation();
-  const chapter = useChapterLink();
 
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0;
@@ -86,12 +85,12 @@ export function Header() {
             <NavLink to="/collection" className="hdr-link">
               <span>Collection</span>
             </NavLink>
-            <button type="button" className="hdr-link" onClick={() => chapter('philosophy')}>
+            <NavLink to="/maison" className="hdr-link">
               <span>Maison</span>
-            </button>
-            <button type="button" className="hdr-link" onClick={() => chapter('discovery')}>
-              <span>Discover</span>
-            </button>
+            </NavLink>
+            <NavLink to="/discovery-set" className="hdr-link">
+              <span>Discovery Set</span>
+            </NavLink>
           </nav>
 
           <Link to="/" className="hdr-logo" aria-label="NOIRÉ — home">
@@ -125,8 +124,10 @@ function MobileMenu() {
   const chapter = useChapterLink();
   const items: { label: string; to?: string; chapter?: string }[] = [
     { label: 'The Collection', to: '/collection' },
-    { label: 'Maison', chapter: 'philosophy' },
+    { label: 'The Discovery Set', to: '/discovery-set' },
     { label: 'Find your scent', chapter: 'discovery' },
+    { label: 'Maison', to: '/maison' },
+    { label: 'Client care', to: '/client-care' },
     { label: 'Wishlist', to: '/wishlist' },
   ];
   return (

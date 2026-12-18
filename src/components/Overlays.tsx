@@ -4,12 +4,14 @@ import { motion, AnimatePresence, useMotionValue, useSpring } from 'motion/react
 import { FAMILIES, PRODUCTS, fromPrice, type Product } from '../data/products';
 import { EDITORIAL } from '../data/editorial';
 import { useUI } from '../store/ui';
+import { useShop } from '../store/shop';
+import { CURRENCIES, type CurrencyCode } from '../lib/money';
 
 const CREDITS = Object.values(EDITORIAL).flatMap((e) => (e.credit ? [e.credit] : []));
 import { usePrice } from '../hooks/usePrice';
 import { lockScroll } from '../lib/scroll';
 import { BottleShot } from './ProductCard';
-import { EASE, EASE_IN_OUT, Icon, Wordmark } from './primitives';
+import { CairnMark, EASE, EASE_IN_OUT, Icon, Wordmark } from './primitives';
 
 /* ── Search ─────────────────────────────────────────────────── */
 
@@ -239,9 +241,44 @@ export function Cursor() {
   );
 }
 
+/* ── Currency ───────────────────────────────────────────────── */
+
+function CurrencySwitch() {
+  const currency = useShop((s) => s.currency);
+  const setCurrency = useShop((s) => s.setCurrency);
+  return (
+    <div className="currency" role="group" aria-label="Display prices in">
+      <p className="eyebrow dim">Prices in</p>
+      <div className="currency-opts">
+        {(Object.keys(CURRENCIES) as CurrencyCode[]).map((c) => (
+          <button key={c} type="button" className={c === currency ? 'is-on' : ''} aria-pressed={c === currency} onClick={() => setCurrency(c)}>
+            {c} <span aria-hidden>{CURRENCIES[c].symbol}</span>
+          </button>
+        ))}
+      </div>
+      {currency !== 'KZT' && <p className="currency-note dim">Indicative; orders are charged in tenge.</p>}
+    </div>
+  );
+}
+
 /* ── First-visit loader ─────────────────────────────────────── */
 
+// Shown once per visit; a return within the same session goes straight in.
+const SEEN_KEY = 'noire-seen';
+const seenThisSession = (() => {
+  try {
+    return sessionStorage.getItem(SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+})();
+
 export function Loader() {
+  if (seenThisSession) return null;
+  return <LoaderInner />;
+}
+
+function LoaderInner() {
   const loaded = useUI((s) => s.loaded);
   const [count, setCount] = useState(0);
   const [done, setDone] = useState(false);
@@ -251,7 +288,7 @@ export function Loader() {
     let raf = 0;
     const start = performance.now();
     const tick = (t: number) => {
-      const k = Math.min(1, (t - start) / 1900);
+      const k = Math.min(1, (t - start) / 1200);
       // Ease toward 92 by time; the final stretch waits for the 3D scene.
       setCount((c) => Math.max(c, Math.round(92 * (1 - Math.pow(1 - k, 3)))));
       if (k < 1) raf = requestAnimationFrame(tick);
@@ -276,12 +313,22 @@ export function Loader() {
 
   useEffect(() => {
     lockScroll(!done);
+    if (done) {
+      try {
+        sessionStorage.setItem(SEEN_KEY, '1');
+      } catch {
+        /* private mode: the loader simply shows again */
+      }
+    }
   }, [done]);
 
   return (
     <AnimatePresence>
       {!done && (
         <motion.div className="loader" exit={{ clipPath: 'inset(0 0 100% 0)' }} transition={{ duration: 1.1, ease: EASE_IN_OUT }}>
+          <motion.div className="loader-cairn" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, ease: EASE }}>
+            <CairnMark size={44} />
+          </motion.div>
           <motion.div className="loader-mark" initial={{ opacity: 0, scale: 1.08, filter: 'blur(8px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 2.2, ease: EASE }}>
             <Wordmark />
           </motion.div>
@@ -374,26 +421,47 @@ export function Footer() {
                   </li>
                 ))}
                 <li>
+                  <Link to="/discovery-set">The Discovery Set</Link>
+                </li>
+                <li>
                   <Link to="/wishlist">Wishlist</Link>
                 </li>
               </ul>
             </div>
             <div>
               <p className="eyebrow dim">Client care</p>
-              <ul className="footer-static">
-                <li>Complimentary delivery from 100 000 ₸</li>
-                <li>Two samples with every order</li>
-                <li>Signature gift wrapping</li>
-                <li>Returns within 14 days, unopened</li>
+              <ul>
+                <li>
+                  <Link to="/client-care#delivery">Delivery</Link>
+                </li>
+                <li>
+                  <Link to="/client-care#returns">Returns</Link>
+                </li>
+                <li>
+                  <Link to="/client-care#gifting">Samples &amp; gifting</Link>
+                </li>
+                <li>
+                  <Link to="/client-care#faq">Questions</Link>
+                </li>
+                <li>
+                  <Link to="/client-care#contact">Write to us</Link>
+                </li>
               </ul>
             </div>
             <div>
               <p className="eyebrow dim">The Maison</p>
-              <ul className="footer-static">
-                <li>Atelier &amp; boutique by appointment</li>
-                <li>Mon – Sat, 11:00 – 20:00</li>
-                <li>Almaty · Dubai · Paris (by appointment)</li>
+              <ul>
+                <li>
+                  <Link to="/maison">Our story</Link>
+                </li>
+                <li>
+                  <Link to="/maison">Le Cairn flacon</Link>
+                </li>
+                <li>
+                  <Link to="/about">About this project</Link>
+                </li>
               </ul>
+              <CurrencySwitch />
             </div>
           </div>
         </div>
@@ -432,8 +500,8 @@ export function PageShell({ children, waitForHero }: { children: React.ReactNode
       <motion.div
         className="curtain"
         initial={{ scaleY: 1 }}
-        animate={{ scaleY: 0, transition: { duration: 0.9, ease: EASE_IN_OUT, delay: 0.05 } }}
-        exit={{ scaleY: 1, transition: { duration: 0.7, ease: EASE_IN_OUT } }}
+        animate={{ scaleY: 0, transition: { duration: 0.65, ease: EASE_IN_OUT, delay: 0.02 } }}
+        exit={{ scaleY: 1, transition: { duration: 0.5, ease: EASE_IN_OUT } }}
         style={{ originY: 0 }}
         aria-hidden
       >
@@ -441,8 +509,8 @@ export function PageShell({ children, waitForHero }: { children: React.ReactNode
       </motion.div>
       <motion.main
         initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0, transition: { duration: 1.1, ease: EASE, delay: 0.25 } }}
-        exit={{ opacity: 0, transition: { duration: 0.4 } }}
+        animate={{ opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE, delay: 0.12 } }}
+        exit={{ opacity: 0, transition: { duration: 0.3 } }}
       >
         {children}
       </motion.main>

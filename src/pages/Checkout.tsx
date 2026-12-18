@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
-import { PRODUCTS, priceFor, productById } from '../data/products';
+import { PRODUCTS, productById } from '../data/products';
+import { lineView } from '../data/lines';
 import { cartTotals, FREE_SHIPPING_FROM, useShop, type CartLine } from '../store/shop';
 import { usePrice } from '../hooks/usePrice';
 import { scrollToTop } from '../lib/scroll';
 import { PageShell } from '../components/Overlays';
-import { BottleShot } from '../components/ProductCard';
+import { LineMedia } from '../components/ProductCard';
 import { Button, EASE, Icon, Stepper } from '../components/primitives';
 
 /**
@@ -154,15 +155,16 @@ export default function Checkout() {
             </p>
             <ul className="co-done-lines">
               {order.lines.map((l) => {
-                const p = productById(l.productId)!;
+                const v = lineView(l.productId, l.ml);
+                if (!v) return null;
                 return (
                   <li key={`${l.productId}-${l.ml}`}>
-                    <BottleShot product={p} />
+                    <LineMedia view={v} />
                     <span className="serif">
-                      Nº{p.number} {p.name}
+                      {v.kind === 'product' ? `${v.number} ${v.title}` : v.title}
                     </span>
                     <span className="dim">
-                      {l.ml} ml × {l.qty}
+                      {v.kind === 'product' ? `${l.ml} ml` : v.number} × {l.qty}
                     </span>
                   </li>
                 );
@@ -381,19 +383,17 @@ export default function Checkout() {
             <ul className="co-lines">
               <AnimatePresence initial={false}>
                 {cart.map((l) => {
-                  const p = productById(l.productId);
-                  if (!p) return null;
+                  const v = lineView(l.productId, l.ml);
+                  if (!v) return null;
                   return (
                     <motion.li key={`${l.productId}-${l.ml}`} layout exit={{ opacity: 0, height: 0 }} className="co-line">
-                      <BottleShot product={p} />
+                      <LineMedia view={v} />
                       <div>
-                        <p className="serif">
-                          Nº{p.number} {p.name}
-                        </p>
-                        <p className="dim">{l.ml} ml</p>
+                        <p className="serif">{v.kind === 'product' ? `${v.number} ${v.title}` : v.title}</p>
+                        <p className="dim">{v.kind === 'product' ? `${l.ml} ml` : v.number}</p>
                         <Stepper small value={l.qty} onChange={(v) => setQty(l.productId, l.ml, v)} />
                       </div>
-                      <span>{price(priceFor(p, l.ml) * l.qty)}</span>
+                      <span>{price(v.unit * l.qty)}</span>
                     </motion.li>
                   );
                 })}

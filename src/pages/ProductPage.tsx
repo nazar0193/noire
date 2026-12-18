@@ -5,6 +5,8 @@ import { PRODUCTS, getProduct, priceFor, renderUrl, type Product } from '../data
 import { useShop } from '../store/shop';
 import { useUI } from '../store/ui';
 import { usePrice } from '../hooks/usePrice';
+import { usePageMeta, SITE_URL } from '../hooks/usePageMeta';
+import { formatPerMl } from '../lib/money';
 import { mix } from '../lib/color';
 import { PageShell, Footer } from '../components/Overlays';
 import { ProductCard } from '../components/ProductCard';
@@ -238,12 +240,39 @@ function ProductView({ product }: { product: Product }) {
   const bg = useMemo(() => mix('#121110', product.look.backdrop, 0.32), [product]);
   const unit = priceFor(product, ml);
 
+  const currency = useShop((s) => s.currency);
+  usePageMeta({
+    title: `Nº${product.number} ${product.name}, ${product.concentration}`,
+    description: `${product.tagline} ${product.description}`.slice(0, 300),
+    image: renderUrl(product, 'hero'),
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: `NOIRÉ Nº${product.number} ${product.name}`,
+      description: product.description,
+      image: `${SITE_URL}${renderUrl(product, 'hero')}`,
+      brand: { '@type': 'Brand', name: 'NOIRÉ' },
+      category: `${product.concentration}`,
+      offers: product.sizes.map((s) => ({
+        '@type': 'Offer',
+        name: `${s.ml} ml`,
+        price: s.price,
+        priceCurrency: 'KZT',
+        availability: 'https://schema.org/InStock',
+        url: `${SITE_URL}/fragrance/${product.slug}`,
+      })),
+    },
+  });
+
+  // Mobile: once the main button scrolls away, a slim bar keeps "Add to bag" in reach.
+  const [stickyOn, setStickyOn] = useState(false);
   useEffect(() => {
-    document.title = `Nº${product.number} ${product.name} — NOIRÉ`;
-    return () => {
-      document.title = 'NOIRÉ — The Art of Scent';
-    };
-  }, [product]);
+    const el = document.querySelector('.pdp-actions');
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setStickyOn(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!added) return;
@@ -310,6 +339,7 @@ function ProductView({ product }: { product: Product }) {
                     </span>
                     <span className="size-ml">{s.ml} ml</span>
                     <span className="size-price dim">{price(s.price)}</span>
+                    <span className="size-perml dim">{formatPerMl(s.price, s.ml, currency)}</span>
                   </button>
                 ))}
               </div>
@@ -424,6 +454,30 @@ function ProductView({ product }: { product: Product }) {
         </div>
       </section>
       <Footer />
+      <AnimatePresence>
+        {stickyOn && (
+          <motion.div
+            className="pdp-sticky"
+            initial={{ y: '110%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '110%' }}
+            transition={{ duration: 0.45, ease: EASE }}
+          >
+            <div className="pdp-sticky-info">
+              <span className="serif">
+                Nº{product.number} {product.name}
+              </span>
+              <span className="dim">
+                {ml} ml · {price(unit)}
+              </span>
+            </div>
+            <button type="button" className="btn btn-paper" onClick={add}>
+              <span className="btn-fill" aria-hidden />
+              <span>{added ? 'Added' : 'Add to bag'}</span>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </PageShell>
   );
 }
