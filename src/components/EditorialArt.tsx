@@ -8,7 +8,7 @@ import { RevealImage } from './primitives';
 export function EditorialImage({ slot, className = '', parallax }: { slot: EditorialSlot; className?: string; parallax?: number }) {
   return (
     <figure className={`editorial ${className}`}>
-      <RevealImage src={slot.src} alt={slot.alt} className="editorial-frame" parallax={parallax}>
+      <RevealImage src={slot.src} srcSet={slot.srcSet} sizes={slot.sizes} position={slot.position} alt={slot.alt} className="editorial-frame" parallax={parallax}>
         <div className={`art art-${slot.mood}`} role="img" aria-label={slot.alt}>
           <svg className="art-noise" aria-hidden>
             <filter id={`f-${slot.id}`}>
@@ -21,8 +21,8 @@ export function EditorialImage({ slot, className = '', parallax }: { slot: Edito
       </RevealImage>
       {slot.credit && (
         <figcaption className="credit">
-          <a href={slot.credit.url} target="_blank" rel="noreferrer">
-            Photo · {slot.credit.name} / {slot.credit.source}
+          <a href={`${slot.credit.url}?utm_source=noire&utm_medium=referral`} target="_blank" rel="noreferrer">
+            Photograph: {slot.credit.name}, {slot.credit.source}
           </a>
         </figcaption>
       )}

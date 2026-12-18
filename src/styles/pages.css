@@ -401,11 +401,19 @@
   position: absolute;
   inset: 0;
 }
+.campaign .credit {
+  position: absolute;
+  top: calc(var(--header-h) + 1rem);
+  right: var(--gutter);
+  margin: 0;
+  z-index: 3;
+  color: rgba(237, 230, 218, 0.55);
+}
 .campaign-veil {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(18, 17, 16, 0.7), transparent 30%, transparent 60%, rgba(18, 17, 16, 0.85)),
+    linear-gradient(180deg, rgba(18, 17, 16, 1), rgba(18, 17, 16, 0.2) 22%, transparent 55%, rgba(18, 17, 16, 0.6) 80%, rgba(18, 17, 16, 1)),
     radial-gradient(80% 60% at 50% 50%, transparent, rgba(0, 0, 0, 0.35));
   pointer-events: none;
 }
@@ -636,6 +644,13 @@
 }
 .disc-steps span.is-on {
   background: var(--champagne);
+}
+.disc-img {
+  width: min(62%, 300px);
+  margin-top: 3.5rem;
+}
+.disc-img .editorial-frame {
+  aspect-ratio: 4/5;
 }
 .disc-stage {
   position: relative;

@@ -8,14 +8,16 @@ export const EASE_IN_OUT = [0.76, 0, 0.24, 1] as const;
 /* ── Wordmark ───────────────────────────────────────────────── */
 export function Wordmark({ className = '', size }: { className?: string; size?: string }) {
   return (
-    <span className={`wordmark ${className}`} style={size ? { fontSize: size } : undefined} aria-label="NOIRÉ">
-      <span aria-hidden>N</span>
-      <span aria-hidden>O</span>
-      <span aria-hidden>I</span>
-      <span aria-hidden>R</span>
+    <span className={`wordmark ${className}`} style={size ? { fontSize: size } : undefined} aria-label="NOIRÉ" role="img">
+      {['N', 'O', 'I', 'R'].map((l) => (
+        <span key={l} aria-hidden>
+          <span className="wm-l">{l}</span>
+        </span>
+      ))}
       <span aria-hidden>
         <span className="wordmark-e">
-          E<i className="wordmark-accent" />
+          <span className="wm-l">E</span>
+          <i className="wordmark-accent" />
         </span>
       </span>
     </span>
@@ -171,8 +173,14 @@ export function RevealImage({
   delay = 0,
   children,
   eager,
+  srcSet,
+  sizes,
+  position,
 }: {
   src?: string;
+  srcSet?: string;
+  sizes?: string;
+  position?: string;
   alt: string;
   className?: string;
   parallax?: number;
@@ -206,7 +214,11 @@ export function RevealImage({
           variants={{ hidden: { scale: 1.35 }, shown: { scale: 1 + parallax * 2 } }}
           transition={{ duration: 2.2, ease: EASE, delay }}
         >
-          {src ? <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" /> : children}
+          {src ? (
+            <img src={src} srcSet={srcSet} sizes={sizes} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" style={position ? { objectPosition: position } : undefined} />
+          ) : (
+            children
+          )}
         </motion.div>
       </motion.div>
     </motion.div>

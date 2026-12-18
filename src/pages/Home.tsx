@@ -400,6 +400,7 @@ function Discovery() {
               <span key={i} className={i <= step ? 'is-on' : ''} />
             ))}
           </div>
+          <EditorialImage slot={EDITORIAL.discovery} className="disc-img" parallax={0.08} />
         </div>
 
         <div className="disc-stage">
