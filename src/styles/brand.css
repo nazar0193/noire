@@ -241,9 +241,28 @@ html[data-chapter='sand'] .maison-h2 .italic {
   transform: rotate(0deg);
   transition: transform 0.35s var(--ease-out);
 }
+.care-q summary::before {
+  content: '';
+  position: absolute;
+  right: calc(0.3rem + 0.45rem - 0.5px);
+  top: calc(50% - 0.45rem);
+  width: 1px;
+  height: 0.9rem;
+  background: currentColor;
+  transition:
+    transform 0.35s var(--ease-out),
+    opacity 0.35s;
+}
+.care-q[open] summary::before {
+  opacity: 0;
+  transform: scaleY(0);
+}
 .care-q[open] summary::after {
-  /* the accent angle, again */
+  /* open: the bar tilts to the accent angle */
   transform: rotate(-28deg);
+}
+.set-copy .pdp-perks {
+  margin-top: 1.6rem;
 }
 .care-q p {
   padding: 0 0 1.5rem;
