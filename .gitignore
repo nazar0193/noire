@@ -2,3 +2,10 @@ node_modules
 dist
 *.local
 .DS_Store
+
+# Local tooling (kept on disk, not published)
+.claude/
+.mcp.json
+.vercel
+.env*
+!.env.example

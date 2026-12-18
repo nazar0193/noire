@@ -24,7 +24,7 @@ import { foilTexture, FOIL_ASPECT } from './foil';
 export const ACCENT_DEG = 28;
 const ACCENT = THREE.MathUtils.degToRad(ACCENT_DEG);
 
-type Pebble = {
+export type Pebble = {
   a: number; // half width
   b: number; // half height (upper half)
   c: number; // half depth
@@ -56,7 +56,7 @@ function pebblePoint(s: Pebble, x: number, y: number, z: number, out: THREE.Vect
   return out.set(X, Y, Z);
 }
 
-function pebbleGeometry(s: Pebble, w = 192, h = 144) {
+export function pebbleGeometry(s: Pebble, w = 192, h = 144) {
   const g = new THREE.SphereGeometry(1, w, h);
   const pos = g.attributes.position as THREE.BufferAttribute;
   const v = new THREE.Vector3();
