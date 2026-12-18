@@ -281,3 +281,33 @@ html.has-cursor,
 html.has-cursor * {
   cursor: none !important;
 }
+
+/* ---- Typographic finish ---------------------------------------------- */
+h1,
+h2,
+h3,
+.serif-display {
+  text-wrap: balance;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+.num,
+.price,
+[class*='price'],
+[class*='total'] {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+html {
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  /* Quiet scrollbar that follows the current chapter colours. */
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fg) 28%, transparent) var(--bg);
+}
+img {
+  user-select: none;
+  -webkit-user-drag: none;
+}

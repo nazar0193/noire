@@ -354,17 +354,17 @@ function Philosophy() {
 /* ── Discovery: a two-question scent finder ─────────────────── */
 
 const HOURS = [
-  { id: 'morning', label: 'First light', hint: 'Clean, airy, awake', w: { freshness: 1, warmth: -0.4, depth: -0.3, sweetness: -0.2 } },
-  { id: 'afternoon', label: 'Late afternoon', hint: 'Warm, luminous, easy', w: { warmth: 0.5, sweetness: 0.5, freshness: 0.3, depth: -0.2 } },
-  { id: 'night', label: 'After dark', hint: 'Deep, close, magnetic', w: { depth: 1, warmth: 0.6, sweetness: 0.3, freshness: -0.6 } },
+  { id: 'morning', label: 'First light', moment: 'the first hours of the day', hint: 'Clean, airy, awake', w: { freshness: 1, warmth: -0.4, depth: -0.3, sweetness: -0.2 } },
+  { id: 'afternoon', label: 'Late afternoon', moment: 'the long, golden end of the afternoon', hint: 'Warm, luminous, easy', w: { warmth: 0.5, sweetness: 0.5, freshness: 0.3, depth: -0.2 } },
+  { id: 'night', label: 'After dark', moment: 'the hours after dark', hint: 'Deep, close, magnetic', w: { depth: 1, warmth: 0.6, sweetness: 0.3, freshness: -0.6 } },
 ] as const;
 
 const TEXTURES = [
-  { id: 'smoke', label: 'Smoke & wood', family: 'Woody' },
-  { id: 'skin', label: 'Skin & cashmere', family: 'Musk' },
-  { id: 'petals', label: 'Petals & fruit', family: 'Floral' },
-  { id: 'leaves', label: 'Leaves & cold air', family: 'Green' },
-  { id: 'resin', label: 'Resin & warmth', family: 'Amber' },
+  { id: 'smoke', label: 'Smoke & wood', taste: 'smoke and dry woods', family: 'Woody' },
+  { id: 'skin', label: 'Skin & cashmere', taste: 'skin and soft cashmere', family: 'Musk' },
+  { id: 'petals', label: 'Petals & fruit', taste: 'petals and ripe fruit', family: 'Floral' },
+  { id: 'leaves', label: 'Leaves & cold air', taste: 'green leaves and cold air', family: 'Green' },
+  { id: 'resin', label: 'Resin & warmth', taste: 'resins and quiet warmth', family: 'Amber' },
 ] as const;
 
 function recommend(hour: (typeof HOURS)[number], texture: (typeof TEXTURES)[number]) {
@@ -463,7 +463,14 @@ function Discovery() {
                     <span className="num">Nº{result.match.number}</span> {result.match.name}
                   </h3>
                   <p className="disc-why">
-                    For {hour!.label.toLowerCase()} and {texture!.label.toLowerCase()}: {result.match.tagline.toLowerCase()} {result.match.notes.heart.slice(0, 2).join(' and ')} at its heart.
+                    <em className="serif">{result.match.tagline}</em>
+                    <br />
+                    Composed for {hour!.moment} and a taste for {texture!.taste}, with{' '}
+                    {result.match.notes.heart
+                      .slice(0, 2)
+                      .map((n) => n.toLowerCase())
+                      .join(' and ')}{' '}
+                    at its heart.
                   </p>
                   <p className="dim disc-from">From {price(fromPrice(result.match))}</p>
                   <div className="disc-actions">

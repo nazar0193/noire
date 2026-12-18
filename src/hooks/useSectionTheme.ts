@@ -6,6 +6,9 @@ import { useLocation } from 'react-router';
  * that crosses the middle of the viewport sets the page background and text
  * colour; CSS transitions do the cross-fade.
  */
+/** Browser-chrome tint per chapter (mobile address bar, PWA title bar). */
+const CHROME: Record<string, string> = { ink: '#121110', paper: '#f2ede4', sand: '#ddd2c1', umber: '#241c16' };
+
 export function useSectionTheme() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -20,7 +23,10 @@ export function useSectionTheme() {
         const r = el.getBoundingClientRect();
         if (r.top <= mid && r.bottom > mid) theme = el.dataset.theme || 'ink';
       });
-      if (root.dataset.chapter !== theme) root.dataset.chapter = theme;
+      if (root.dataset.chapter !== theme) {
+        root.dataset.chapter = theme;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', CHROME[theme] ?? CHROME.ink);
+      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);

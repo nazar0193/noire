@@ -44,11 +44,15 @@ export default defineConfig({
   plugins: [react(), studioExport()],
   build: {
     chunkSizeWarningLimit: 1400,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes('node_modules/three') || id.includes('@react-three')) return 'three';
-          if (id.includes('node_modules')) return 'vendor';
+        // Core runtime every route needs goes in `vendor`; the WebGL stack is its own
+        // chunk, reached only through the lazy HeroScene / ProductViewer imports.
+        advancedChunks: {
+          groups: [
+            { name: 'vendor', test: /node_modules[\\/](react|react-dom|scheduler|react-router|motion|motion-dom|motion-utils|zustand|lenis)[\\/]/, priority: 20 },
+            { name: 'three', test: /node_modules[\\/](three|@react-three|three-stdlib|three-mesh-bvh|maath|troika-[a-z-]+|camera-controls|@monogrid|meshline|stats-gl|stats\.js|suspend-react|its-fine|tunnel-rat|hls\.js|@use-gesture|detect-gpu|glsl-noise|webgl-[a-z-]+|bidi-js|@mediapipe|zustand)[\\/]/, priority: 10 },
+          ],
         },
       },
     },

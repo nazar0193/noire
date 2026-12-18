@@ -113,13 +113,16 @@ export function Smoke({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
+  // Targets are parsed once per prop change, not every frame.
+  const target = useMemo(() => ({ color: new THREE.Color(color), glow: new THREE.Color(glow) }), [color, glow]);
   useFrame((state, dt) => {
     if (!mat.current) return;
     const u = mat.current.uniforms;
     u.uTime.value += dt;
     u.uPointer.value.lerp(state.pointer, 0.03);
-    (u.uColor.value as THREE.Color).lerp(new THREE.Color(color), 0.05);
-    (u.uGlow.value as THREE.Color).lerp(new THREE.Color(glow), 0.05);
+    const k = 1 - Math.pow(0.05, dt); // frame-rate independent ease
+    (u.uColor.value as THREE.Color).lerp(target.color, k);
+    (u.uGlow.value as THREE.Color).lerp(target.glow, k);
     u.uOpacity.value = THREE.MathUtils.lerp(u.uOpacity.value, opacity, 0.05);
   });
   return (
