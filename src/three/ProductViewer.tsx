@@ -31,12 +31,12 @@ function Turntable({ product, ml, quality, drag }: { product: Product; ml: numbe
     }
     g.rotation.y = THREE.MathUtils.damp(g.rotation.y, d.yaw, 10, dt);
     g.rotation.x = THREE.MathUtils.damp(g.rotation.x, d.pitch, 8, dt);
-    g.position.y = -BOTTLE_CENTER_Y + (reduced ? 0 : Math.sin(state.clock.elapsedTime * 0.8) * 0.025);
+    g.position.y = reduced ? 0 : Math.sin(state.clock.elapsedTime * 0.8) * 0.025;
   });
 
   return (
     <group ref={spin}>
-      <Bottle product={product} ml={ml} quality={quality} />
+      <Bottle product={product} ml={ml} quality={quality} position={[0, -BOTTLE_CENTER_Y, 0]} />
     </group>
   );
 }
@@ -133,7 +133,7 @@ export default function ProductViewer({ product, ml, background }: { product: Pr
           <Smoke color={product.look.rim} glow={product.look.glass} opacity={0.7} position={[0, 0.2, -2.4]} />
           <Dust count={quality === 'low' ? 90 : 180} />
           <Turntable product={product} ml={ml} quality={quality} drag={drag} />
-          <SoftShadow y={-0.95} />
+          <SoftShadow y={-BOTTLE_CENTER_Y - 0.03} />
           <ClockSync drag={drag} />
           <CameraFit />
         </Suspense>

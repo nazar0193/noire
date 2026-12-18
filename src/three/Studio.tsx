@@ -106,7 +106,7 @@ function Shooter({ queue, onDone }: { queue: { p: Product; shot: Shot }[]; onDon
       <group position={[0, -BOTTLE_CENTER_Y + 0.0, 0]} rotation={[0, s.yaw, 0]}>
         <Bottle key={item.p.id} product={item.p} quality="ultra" />
       </group>
-      <ContactShadows position={[0, -0.93, 0]} opacity={0.6} scale={5} blur={2.2} far={1.4} resolution={1024} />
+      <ContactShadows position={[0, -BOTTLE_CENTER_Y - 0.005, 0]} opacity={0.6} scale={5} blur={2.2} far={1.4} resolution={1024} />
     </>
   );
 }

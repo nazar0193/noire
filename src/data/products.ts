@@ -88,7 +88,7 @@ export const PRODUCTS: Product[] = [
     sizes: sizes(54000, 82000, 126000),
     look: {
       glass: '#e9e6df',
-      liquid: '#efe7d6',
+      liquid: '#eadab8',
       fill: 0.78,
       backdrop: '#cfc8bc',
       rim: '#f4efe6',

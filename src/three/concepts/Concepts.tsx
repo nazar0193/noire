@@ -4,6 +4,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { MeshTransmissionMaterial } from '@react-three/drei';
 import { PRODUCTS, type Product } from '../../data/products';
 import { StudioLights } from '../Stage';
+import { Bottle, BOTTLE_CENTER_Y } from '../Bottle';
 
 /**
  * Dev-only bottle concept board (/concepts). Three silhouette studies built as
@@ -401,7 +402,39 @@ const SYMBOLS: Record<string, React.ReactNode> = {
 
 const VIEWS = { front: 0, 'three-quarter': -0.62, profile: -Math.PI / 2 } as const;
 
+/** ?final=1 — the production flacon, three colourways, for look development. */
+function Final({ yaw }: { yaw: number }) {
+  const ids = (new URLSearchParams(location.search).get('ids') ?? 'p02,p01,p07').split(',');
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${ids.length}, 1fr)`, gap: 12, padding: 12, background: '#111' }}>
+      {ids.map((id) => {
+        const p = PRODUCTS.find((x) => x.id === id)!;
+        return (
+          <div key={id} style={{ aspectRatio: '3 / 4' }}>
+            <Canvas dpr={2} camera={{ position: [0, 0.2, 5.2], fov: 26 }} gl={{ antialias: true }}
+              onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; }}>
+              <Suspense fallback={null}>
+                <Backdrop color={p.look.backdrop} />
+                <StudioLights rim={p.look.rim} />
+                <Turn yaw={yaw} spin={false}>
+                  <Bottle product={p} quality="high" position={[0, -BOTTLE_CENTER_Y, 0]} />
+                </Turn>
+              </Suspense>
+            </Canvas>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function Concepts() {
+  const q = new URLSearchParams(location.search);
+  if (q.get('final')) return <Final yaw={Number(q.get('yaw') ?? -0.35)} />;
+  return <Board />;
+}
+
+function Board() {
   const [fontsReady, setFontsReady] = useState(false);
   const [view, setView] = useState<keyof typeof VIEWS>('three-quarter');
   const [spin, setSpin] = useState(false);

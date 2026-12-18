@@ -57,7 +57,7 @@ function Rig({ product, progress, quality }: { product: Product; progress: Motio
     spin.current.rotation.x = THREE.MathUtils.damp(spin.current.rotation.x, targetX, 3, dt);
 
     const float = reduced ? 0 : Math.sin(t * 0.8) * 0.035;
-    pivot.current.position.y = -BOTTLE_CENTER_Y + float + p * 1.2 + drop;
+    pivot.current.position.y = float + p * 1.2 + drop;
     pivot.current.position.x = THREE.MathUtils.damp(pivot.current.position.x, px * 0.06, 2, dt);
     const scale = fit * (1 - p * 0.18);
     pivot.current.scale.setScalar(scale);
@@ -66,9 +66,10 @@ function Rig({ product, progress, quality }: { product: Product; progress: Motio
   return (
     <group ref={pivot}>
       <group ref={spin}>
-        <Bottle product={shown} quality={quality} />
+        {/* Turn about the flacon's centre, not its base */}
+        <Bottle product={shown} quality={quality} position={[0, -BOTTLE_CENTER_Y, 0]} />
       </group>
-      <SoftShadow y={-0.7} opacity={0.75} />
+      <SoftShadow y={-BOTTLE_CENTER_Y - 0.02} opacity={0.75} />
     </group>
   );
 }
