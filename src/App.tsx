@@ -14,6 +14,7 @@ import Checkout from './pages/Checkout';
 import NotFound from './pages/NotFound';
 
 const Studio = import.meta.env.DEV ? lazy(() => import('./three/Studio')) : null;
+const Concepts = import.meta.env.DEV ? lazy(() => import('./three/concepts/Concepts')) : null;
 
 export default function App() {
   const location = useLocation();
@@ -23,6 +24,14 @@ export default function App() {
     startLenis();
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   }, []);
+
+  if (Concepts && location.pathname === '/concepts') {
+    return (
+      <Suspense fallback={null}>
+        <Concepts />
+      </Suspense>
+    );
+  }
 
   if (Studio && location.pathname === '/studio') {
     return (
