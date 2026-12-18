@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import type { Product } from '../data/products';
 import { Bottle, BOTTLE_CENTER_Y, type BottleQuality } from './Bottle';
@@ -39,6 +39,21 @@ function Turntable({ product, ml, quality, drag }: { product: Product; ml: numbe
       <Bottle product={product} ml={ml} quality={quality} />
     </group>
   );
+}
+
+/** Pull the camera back on narrow frames so the whole flacon (≈1.9 units wide when turned) stays in view. */
+function CameraFit() {
+  const { camera, size } = useThree();
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const aspect = size.width / size.height;
+    const vfov = THREE.MathUtils.degToRad(cam.fov);
+    const needH = 2.35 / (2 * Math.tan(vfov / 2));
+    const needW = 1.9 / (2 * Math.tan(vfov / 2) * aspect);
+    cam.position.z = Math.max(5.2, needH, needW);
+    cam.updateProjectionMatrix();
+  }, [camera, size.width, size.height]);
+  return null;
 }
 
 function ClockSync({ drag }: { drag: React.MutableRefObject<DragState> }) {
@@ -118,9 +133,9 @@ export default function ProductViewer({ product, ml, background }: { product: Pr
           <Smoke color={product.look.rim} glow={product.look.glass} opacity={0.7} position={[0, 0.2, -2.4]} />
           <Dust count={quality === 'low' ? 90 : 180} />
           <Turntable product={product} ml={ml} quality={quality} drag={drag} />
-          
           <SoftShadow y={-0.95} />
           <ClockSync drag={drag} />
+          <CameraFit />
         </Suspense>
       </Canvas>
     </div>

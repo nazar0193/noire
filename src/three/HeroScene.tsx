@@ -29,7 +29,10 @@ function Rig({ product, progress, quality }: { product: Product; progress: Motio
     swap.current = { from: product.id, t: 0 };
   }, [product.id]);
 
-  const narrow = size.width < 760;
+  // Portrait screens: shrink the flacon and drop it between headline and copy.
+  const aspect = size.width / size.height;
+  const fit = aspect < 1 ? THREE.MathUtils.clamp(aspect * 1.05, 0.5, 0.92) : 1;
+  const drop = aspect < 1 ? -0.08 * (1 - aspect) : 0;
 
   useFrame((state, dt) => {
     if (!pivot.current || !spin.current) return;
@@ -54,9 +57,9 @@ function Rig({ product, progress, quality }: { product: Product; progress: Motio
     spin.current.rotation.x = THREE.MathUtils.damp(spin.current.rotation.x, targetX, 3, dt);
 
     const float = reduced ? 0 : Math.sin(t * 0.8) * 0.035;
-    pivot.current.position.y = -BOTTLE_CENTER_Y + float + p * 1.2 + (narrow ? 0.1 : 0);
+    pivot.current.position.y = -BOTTLE_CENTER_Y + float + p * 1.2 + drop;
     pivot.current.position.x = THREE.MathUtils.damp(pivot.current.position.x, px * 0.06, 2, dt);
-    const scale = (narrow ? 0.92 : 1) * (1 - p * 0.18);
+    const scale = fit * (1 - p * 0.18);
     pivot.current.scale.setScalar(scale);
   });
 

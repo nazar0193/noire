@@ -84,6 +84,7 @@ export default function Checkout() {
   const [gift, setGift] = useState(false);
   const [message, setMessage] = useState('');
   const [placing, setPlacing] = useState(false);
+  const [sumOpen, setSumOpen] = useState(false);
   const [order, setOrder] = useState<{ no: string; lines: CartLine[]; total: number; email: string; delivery: string } | null>(null);
 
   const pickup = delivery === 'boutique';
@@ -334,6 +335,12 @@ export default function Checkout() {
                       <dd>
                         {samples.length ? samples.map((id) => `Nº${productById(id)!.number} ${productById(id)!.name}`).join(' and ') + ' samples' : 'Two samples chosen by the atelier'}
                         {gift ? ', gift wrapped' : ''}
+                        {gift && message.trim() && (
+                          <>
+                            <br />
+                            <em className="co-review-msg">“{message.trim()}”</em>
+                          </>
+                        )}
                       </dd>
                     </div>
                   </dl>
@@ -361,8 +368,16 @@ export default function Checkout() {
             </AnimatePresence>
           </div>
 
-          <aside className="co-summary">
-            <p className="eyebrow dim">Summary · {count} {count === 1 ? 'item' : 'items'}</p>
+          <aside className={`co-summary ${sumOpen ? 'is-open' : ''}`}>
+            <button type="button" className="co-sum-toggle" aria-expanded={sumOpen} onClick={() => setSumOpen((o) => !o)}>
+              <span className="eyebrow">
+                {sumOpen ? 'Hide' : 'Show'} summary · {count} {count === 1 ? 'item' : 'items'}
+              </span>
+              <span className="serif">{price(total)}</span>
+              <span className="co-sum-chev" aria-hidden />
+            </button>
+            <p className="eyebrow dim co-sum-label">Summary · {count} {count === 1 ? 'item' : 'items'}</p>
+            <div className="co-sum-body">
             <ul className="co-lines">
               <AnimatePresence initial={false}>
                 {cart.map((l) => {
@@ -406,6 +421,7 @@ export default function Checkout() {
                 </AnimatePresence>
               </div>
               <p className="dim co-vat">Prices include VAT.</p>
+            </div>
             </div>
           </aside>
         </div>
