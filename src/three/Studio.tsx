@@ -15,10 +15,12 @@ import { StudioLights } from './Stage';
 type Shot = 'hero' | 'angle' | 'detail' | 'card';
 
 const SHOTS: Record<Shot, { w: number; h: number; cam: [number, number, number]; look: [number, number, number]; fov: number; yaw: number }> = {
-  card: { w: 900, h: 1200, cam: [0, 0.25, 6.0], look: [0, 0.05, 0], fov: 26, yaw: -0.32 },
-  hero: { w: 1200, h: 1500, cam: [0, 0.2, 5.3], look: [0, 0.0, 0], fov: 28, yaw: 0 },
-  angle: { w: 1200, h: 1500, cam: [1.4, 1.1, 4.6], look: [0, 0.05, 0], fov: 28, yaw: 0.65 },
-  detail: { w: 1200, h: 1500, cam: [0.8, 0.75, 2.6], look: [0, 0.32, 0], fov: 28, yaw: -0.25 },
+  // Le Cairn is short and broad: the card turns it to show the lens profile, the
+  // angle shot goes nearly side-on (the silhouette's second face), the detail is the stone.
+  card: { w: 900, h: 1200, cam: [0, 0.32, 5.5], look: [0, 0.04, 0], fov: 26, yaw: -0.48 },
+  hero: { w: 1200, h: 1500, cam: [0, 0.18, 5.0], look: [0, 0.02, 0], fov: 28, yaw: 0 },
+  angle: { w: 1200, h: 1500, cam: [0.9, 0.42, 4.7], look: [0, 0.02, 0], fov: 28, yaw: 1.2 },
+  detail: { w: 1200, h: 1500, cam: [0.55, 0.95, 2.35], look: [0.08, 0.42, 0], fov: 28, yaw: -0.35 },
 };
 
 function Backdrop({ color }: { color: string }) {

@@ -173,7 +173,11 @@ export const Bottle = forwardRef<THREE.Group, Props>(function Bottle(
   const g = geometries();
   const look = product.look;
   const extrait = product.concentration === 'Extrait de Parfum';
-  const pale = look.label === 'ivory';
+  // Print colour follows the juice: ink on pale juices, champagne foil on dark ones.
+  const pale = useMemo(() => {
+    const c = new THREE.Color(look.liquid);
+    return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b > 0.25; // linear-light luminance
+  }, [look.liquid]);
 
   // ---- juice: level surface, follows the cavity whatever the flacon does ----
   const cavityTop = CAVITY_BASE + (CAVITY.b + CAVITY.b * CAVITY.heavy);
@@ -314,10 +318,10 @@ export const Bottle = forwardRef<THREE.Group, Props>(function Bottle(
             bumpScale={extrait ? 0.4 : 1.2}
             clearcoat={extrait ? 0.9 : 0.15}
             clearcoatRoughness={extrait ? 0.08 : 0.5}
-            sheen={extrait ? 0 : 0.35}
+            sheen={extrait ? 0.15 : 0.45}
             sheenRoughness={0.6}
-            sheenColor="#5d5146"
-            envMapIntensity={1.1}
+            sheenColor={look.rim}
+            envMapIntensity={1.7}
           />
         </mesh>
       </group>

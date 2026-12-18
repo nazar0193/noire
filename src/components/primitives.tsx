@@ -24,6 +24,26 @@ export function Wordmark({ className = '', size }: { className?: string; size?: 
   );
 }
 
+/* ── Le Cairn mark ──────────────────────────────────────────────
+ * The flacon reduced to two strokes: a heavy pebble of glass and a smaller
+ * stone set on it at 28°, the angle of the accent on the É. Used for the
+ * favicon, size picker, loader and empty states. */
+export function CairnMark({ size = 24, className = '', filled = false, title }: { size?: number; className?: string; filled?: boolean; title?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" className={`cairn-mark ${className}`} role={title ? 'img' : undefined} aria-hidden={title ? undefined : true} aria-label={title}>
+      <path
+        d="M20.4 15.2c8.6 0 14.6 3.4 14.6 10.2 0 6.9-6.3 10.6-15 10.6S5 32.3 5 25.4c0-6.8 6.6-10.2 15.4-10.2Z"
+        fill={filled ? 'currentColor' : 'none'}
+        fillOpacity={filled ? 0.16 : undefined}
+        stroke="currentColor"
+        strokeWidth={1.4}
+      />
+      <rect x="20.6" y="12.6" width="2.6" height="2.6" rx="0.5" fill="currentColor" opacity={0.7} />
+      <ellipse cx="23.4" cy="9" rx="7.4" ry="2.7" transform="rotate(-28 23.4 9)" fill="currentColor" />
+    </svg>
+  );
+}
+
 /* ── Line icons (1.25px strokes, drawn for the brand) ───────── */
 type IconProps = { size?: number; className?: string };
 const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.25, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;

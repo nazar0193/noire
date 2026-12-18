@@ -1290,26 +1290,16 @@ html[data-chapter='paper'] .coll-title .italic {
 }
 .size-glyph {
   position: absolute;
-  right: 1rem;
-  top: 1rem;
-  width: 12px;
-  border: 1px solid var(--on-ink-faint);
-  border-radius: 1.5px;
-}
-.size-glyph i {
-  position: absolute;
-  left: 3px;
-  right: 3px;
-  top: -5px;
-  height: 4px;
-  background: var(--on-ink-faint);
-  border-radius: 1px;
+  right: 0.8rem;
+  top: 0.7rem;
+  height: 34px;
+  display: flex;
+  align-items: flex-end;
+  color: var(--on-ink-faint);
+  transition: color 0.3s var(--ease-out);
 }
 .size.is-on .size-glyph {
-  border-color: var(--champagne);
-}
-.size.is-on .size-glyph i {
-  background: var(--champagne);
+  color: var(--champagne);
 }
 .size-ml {
   font-family: var(--serif);

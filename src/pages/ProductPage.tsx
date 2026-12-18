@@ -8,7 +8,7 @@ import { usePrice } from '../hooks/usePrice';
 import { mix } from '../lib/color';
 import { PageShell, Footer } from '../components/Overlays';
 import { ProductCard } from '../components/ProductCard';
-import { EASE, Icon, RevealImage, Rise, SplitText, Stepper } from '../components/primitives';
+import { CairnMark, EASE, Icon, RevealImage, Rise, SplitText, Stepper } from '../components/primitives';
 import NotFound from './NotFound';
 
 const ProductViewer = lazy(() => import('../three/ProductViewer'));
@@ -305,8 +305,8 @@ function ProductView({ product }: { product: Product }) {
               <div className="sizes-row">
                 {product.sizes.map((s) => (
                   <button key={s.ml} type="button" className={`size ${ml === s.ml ? 'is-on' : ''}`} onClick={() => setMl(s.ml)} aria-pressed={ml === s.ml}>
-                    <span className="size-glyph" style={{ height: 14 + (s.ml / 100) * 18 }} aria-hidden>
-                      <i />
+                    <span className="size-glyph" aria-hidden>
+                      <CairnMark size={18 + (s.ml / 100) * 16} filled={ml === s.ml} />
                     </span>
                     <span className="size-ml">{s.ml} ml</span>
                     <span className="size-price dim">{price(s.price)}</span>
@@ -375,7 +375,7 @@ function ProductView({ product }: { product: Product }) {
             </Fold>
             <Fold title="Details & care">
               <p>
-                {product.concentration}, composed by {product.perfumer} in {product.year}. Heavy hand-polished glass flacon with a fluted brass cap finished in champagne. Store away from light and heat; the composition deepens gently with time.
+                {product.concentration}, composed by {product.perfumer} in {product.year}. Le Cairn: a heavy flacon of cast glass, weighted low like a river stone, closed by a stone of black ceramic set at 28°, the angle of the accent in our name. Matte ceramic for the Eaux de Parfum, polished for the Extraits. Store away from light and heat; the composition deepens gently with time.
               </p>
             </Fold>
             <Fold title="Delivery & returns">
@@ -400,8 +400,8 @@ function ProductView({ product }: { product: Product }) {
             <span className="eyebrow dim">Perfumer · {product.year}</span>
           </Rise>
           <figure className="story-detail">
-            <RevealImage src={renderUrl(product, 'detail')} alt={`Nº${product.number} ${product.name}, detail of the fluted cap`} />
-            <figcaption className="eyebrow dim">The fluted cap, turned and polished by hand</figcaption>
+            <RevealImage src={renderUrl(product, 'detail')} alt={`Nº${product.number} ${product.name}, the black ceramic stone that closes the flacon`} />
+            <figcaption className="eyebrow dim">The stone, black ceramic, set at the angle of the accent</figcaption>
           </figure>
         </div>
       </section>
