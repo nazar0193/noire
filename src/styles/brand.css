@@ -465,3 +465,7 @@ html[data-chapter='sand'] .maison-h2 .italic {
   color: var(--champagne);
   margin-bottom: 1.4rem;
 }
+
+.maison-cairn-media .reveal-img {
+  aspect-ratio: 4 / 5;
+}

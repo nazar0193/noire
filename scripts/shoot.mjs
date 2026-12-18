@@ -69,6 +69,15 @@ async function shoot(browser, job) {
     const r = await page.evaluate(job.eval);
     if (r !== undefined) console.log(job.out, '→', typeof r === 'string' ? r : JSON.stringify(r));
   }
+  if (job.full) {
+    // Walk the page so scroll-triggered reveals and chapter colours fire, then capture.
+    const H = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < H; y += 500) {
+      await page.evaluate((v) => window.scrollTo(0, v), y);
+      await page.waitForTimeout(220);
+    }
+    await page.waitForTimeout(1200);
+  }
   await page.screenshot({ path: job.out, fullPage: !!job.full, type: job.out.endsWith('.jpg') ? 'jpeg' : 'png', quality: job.out.endsWith('.jpg') ? 88 : undefined });
   if (errors.length) console.log(job.out, 'errors:', errors.slice(0, 5));
   await ctx.close();
