@@ -469,3 +469,12 @@ html[data-chapter='sand'] .maison-h2 .italic {
 .maison-cairn-media .reveal-img {
   aspect-ratio: 4 / 5;
 }
+
+@media (max-width: 760px) {
+  .size-glyph {
+    right: 0.55rem;
+    top: 0.55rem;
+    transform: scale(0.62);
+    transform-origin: top right;
+  }
+}
