@@ -497,3 +497,15 @@ html[data-chapter='sand'] .maison-h2 .italic {
     transform-origin: top right;
   }
 }
+
+/* Phones: filters scroll with the page rather than pinning a third of the screen. */
+@media (max-width: 760px) {
+  .coll-bar-wrap {
+    position: relative;
+    padding-top: 0;
+    margin-top: 0;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
